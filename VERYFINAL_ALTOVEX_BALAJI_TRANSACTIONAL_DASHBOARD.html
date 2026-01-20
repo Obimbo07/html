@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ALTOVEX SUPREME MASTER DASHBOARD - BALAJI v12.0</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Montserrat:wght@300;400;600&family=Inter:wght@300;400;500;600&family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* ========== GLOBAL THEME (OBSIDIAN & GOLD) ========== */
+        :root {
+            --obsidian: #050505;
+            --maroon: #800020;
+            --maroon-dark: #580014;
+            --gold: #d4af37;
+            --gold-bright: #FFD700;
+            --navy: #003366;
+            --white: #ffffff;
+            --a4-w: 210mm;
+            --a4-h: 297mm;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--obsidian); color: var(--white); height: 100vh; overflow: hidden; display: flex; }
+
+        /* ========== SIDEBAR NAVIGATION ========== */
+        .sidebar {
+            width: 380px; background: linear-gradient(180deg, var(--maroon-dark) 0%, var(--maroon) 100%);
+            border-right: 2px solid var(--gold); padding: 20px; overflow-y: auto; flex-shrink: 0; z-index: 100;
+            box-shadow: 10px 0 30px rgba(0,0,0,0.5);
+        }
+        .logo-area { text-align: center; margin-bottom: 25px; border-bottom: 1px solid rgba(255,215,0,0.3); padding-bottom: 15px; }
+        .logo-text { font-family: 'Cinzel', serif; font-size: 2rem; color: var(--gold-bright); letter-spacing: 2px; }
+
+        .nav-section { margin-bottom: 25px; }
+        .nav-header { 
+            color: var(--gold-bright); font-family: 'Orbitron', sans-serif; font-size: 0.65rem; 
+            letter-spacing: 1px; margin-bottom: 8px; opacity: 0.9; text-transform: uppercase; border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .nav-item { 
+            padding: 6px 12px; font-size: 0.7rem; color: #eee; cursor: pointer; display: block;
+            border-radius: 4px; transition: var(--transition); border-left: 2px solid transparent; margin-bottom: 1px;
+        }
+        .nav-item:hover, .nav-item.active { background: rgba(255,255,255,0.15); border-left: 3px solid var(--gold-bright); color: var(--gold-bright); }
+
+        /* ========== MAIN AREA ========== */
+        .main-container { flex: 1; display: flex; flex-direction: column; background: #111; }
+        .top-bar {
+            height: 60px; background: #000; border-bottom: 1px solid var(--gold);
+            display: flex; justify-content: space-between; align-items: center; padding: 0 25px;
+        }
+        .status-tag { color: var(--gold-bright); font-family: 'Orbitron'; font-size: 0.7rem; letter-spacing: 1px; }
+
+        .btn {
+            padding: 8px 16px; border-radius: 4px; border: 1px solid var(--gold); background: transparent; 
+            color: var(--gold); cursor: pointer; font-size: 0.65rem; text-transform: uppercase; font-weight: 700; transition: var(--transition); margin-left: 5px;
+        }
+        .btn:hover { background: var(--gold); color: black; box-shadow: 0 0 15px rgba(212,175,55,0.4); }
+        .btn-primary { background: var(--maroon); color: white; border-color: var(--gold); }
+
+        /* ========== DOCUMENT VIEWPORT (A4 STANDARDIZATION) ========== */
+        .viewport { flex: 1; overflow-y: auto; padding: 50px; background: #222; scroll-behavior: smooth; display: flex; flex-direction: column; align-items: center; }
+
+        .document-section {
+            display: none; background: white; color: #222;
+            width: var(--a4-w); min-height: var(--a4-h);
+            padding: 20mm; margin-bottom: 50px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+            position: relative; overflow: hidden; page-break-after: always;
+        }
+        .document-section.active { display: block; animation: fadeIn 0.4s ease; }
+
+        /* ========== CONTENT STYLING ========== */
+        .doc-header { border-bottom: 3px solid #003366; padding-bottom: 10px; margin-bottom: 30px; text-align: center; }
+        .doc-header h1 { font-family: 'Cinzel', serif; color: #003366; font-size: 1.8rem; margin: 0; line-height: 1.2; }
+        .doc-meta { font-size: 0.8rem; color: #666; margin-top: 5px; }
+        
+        h2 { font-family: 'Montserrat'; font-size: 1.1rem; color: var(--maroon); border-left: 5px solid var(--gold); padding-left: 10px; margin: 25px 0 15px 0; text-transform: uppercase; }
+        h3 { font-family: 'Montserrat'; font-size: 0.95rem; color: #003366; margin: 15px 0 5px 0; font-weight: 700; }
+        p, li { font-size: 9pt; line-height: 1.5; text-align: justify; margin-bottom: 8px; }
+
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 8.5pt; table-layout: fixed; }
+        th { background: #003366; color: white; padding: 8px; text-align: left; font-weight: 600; }
+        td { border: 1px solid #ddd; padding: 8px; vertical-align: top; word-wrap: break-word; }
+        .total-row { background: #f0f0f0; font-weight: bold; border-top: 2px solid #003366; }
+        .highlight-box { background: #f9f9f9; border-left: 4px solid var(--gold); padding: 10px; margin: 15px 0; font-size: 9pt; }
+
+        /* ========== AI SIGNATURE TOOL ========== */
+        .sig-grid { margin-top: 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+        .sig-container {
+            border: 2px dashed #ccc; height: 130px; border-radius: 6px;
+            position: relative; cursor: pointer; background: #fafafa;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            transition: 0.3s;
+        }
+        .sig-container:hover { border-color: var(--maroon); background: #fff; }
+        .sig-container img { max-height: 100%; max-width: 100%; object-fit: contain; display: none; }
+        .sig-placeholder { font-size: 8px; color: #888; text-transform: uppercase; margin-top: 5px; pointer-events: none; }
+        .sig-icon { font-size: 24px; color: var(--gold); margin-bottom: 5px; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ========== PRINT RULES ========== */
+        @media print {
+            .sidebar, .top-bar, .btn, .sig-placeholder, .sig-icon { display: none !important; }
+            body { background: white !important; height: auto; overflow: visible; }
+            .viewport { padding: 0 !important; background: white !important; overflow: visible; }
+            .document-section { display: block !important; margin: 0 !important; box-shadow: none !important; page-break-after: always; width: 100% !important; border: none !important; }
+            .sig-container { border: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo-area">
+            <div class="logo-text">ALTOVEX</div>
+            <p style="font-size: 8px; color: var(--gold-bright); letter-spacing: 2px;">SUPREME MASTER DASHBOARD</p>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-header">PHASE I: STRATEGIC & GOVERNANCE</div>
+            <div class="nav-items">
+                <a class="nav-item active" onclick="loadDoc('overview')">01. Master Budget Executive Summary</a>
+                <a class="nav-item" onclick="loadDoc('narrative')">02. Project Masterplan Narrative</a>
+                <a class="nav-item" onclick="loadDoc('market')">03. Market Research & Competitor Analysis</a>
+                <a class="nav-item" onclick="loadDoc('swot')">04. SWOT & Risk Mitigation Matrix</a>
+                <a class="nav-item" onclick="loadDoc('gov-structure')">05. Governance & Decision Gates</a>
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-header">PHASE II: TRANSACTIONAL SUITE</div>
+            <div class="nav-items">
+                <a class="nav-item" onclick="loadDoc('rfq')">06. Request for Quotation (RFQ)</a>
+                <a class="nav-item" onclick="loadDoc('quotation')">07. Commercial Quotation (Approved)</a>
+                <a class="nav-item" onclick="loadDoc('proforma')">08. Proforma Invoice (PI)</a>
+                <a class="nav-item" onclick="loadDoc('contract')">09. Binding Supply Contract</a>
+                <a class="nav-item" onclick="loadDoc('lpo')">10. Local Purchase Order (LPO)</a>
+                <a class="nav-item" onclick="loadDoc('annex-rm')">11. Annex RM-1 (Raw Materials)</a>
+                <a class="nav-item" onclick="loadDoc('payment')">12. Milestone Payment Schedule</a>
+                <a class="nav-item" onclick="loadDoc('lc-request')">13. LC Issuance Request Letter</a>
+                <a class="nav-item" onclick="loadDoc('guarantee')">14. Corporate Guarantee Draft</a>
+                <a class="nav-item" onclick="loadDoc('insurance')">15. Marine Insurance Policy</a>
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-header">PHASE III: TECHNICAL SPECS</div>
+            <div class="nav-items">
+                <a class="nav-item" onclick="loadDoc('spec-dt5')">16. DreamTec 5.0 Tech Specs</a>
+                <a class="nav-item" onclick="loadDoc('spec-ss300')">17. Altotech SS-300 Tech Specs</a>
+                <a class="nav-item" onclick="loadDoc('layout')">18. Factory Floor Layout Plan</a>
+                <a class="nav-item" onclick="loadDoc('utility')">19. Utility Requirement Chart</a>
+                <a class="nav-item" onclick="loadDoc('bom')">20. Bill of Materials (BOM)</a>
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-header">PHASE IV: EXECUTION & LOGISTICS</div>
+            <div class="nav-items">
+                <a class="nav-item" onclick="loadDoc('mvp-trk')">21. One-Year MVP Execution Tracker</a>
+                <a class="nav-item" onclick="loadDoc('milestones')">22. Milestone Verification Log</a>
+                <a class="nav-item" onclick="loadDoc('logistics')">23. Logistics & Freight Plan</a>
+                <a class="nav-item" onclick="loadDoc('customs')">24. Customs Clearance & Duty Plan</a>
+                <a class="nav-item" onclick="loadDoc('install')">25. Installation & Commissioning Schedule</a>
+                <a class="nav-item" onclick="loadDoc('fat-protocol')">26. FAT (Factory Acceptance) Protocol</a>
+                <a class="nav-item" onclick="loadDoc('sat-protocol')">27. SAT (Site Acceptance) Protocol</a>
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-header">PHASE V: OPERATIONS & COMPLIANCE</div>
+            <div class="nav-items">
+                <a class="nav-item" onclick="loadDoc('sop-ops')">28. Standard Operating Procedures (SOP)</a>
+                <a class="nav-item" onclick="loadDoc('qc-manual')">29. Quality Control (KEBS) Manual</a>
+                <a class="nav-item" onclick="loadDoc('hse-policy')">30. Health, Safety & Environment (HSE)</a>
+                <a class="nav-item" onclick="loadDoc('training')">31. Operator Training Syllabus</a>
+                <a class="nav-item" onclick="loadDoc('maintenance')">32. Preventive Maintenance Schedule</a>
+            </div>
+        </div>
+        
+        <div class="nav-section">
+            <div class="nav-header">PHASE VI: FINANCIALS & CLOSURE</div>
+            <div class="nav-items">
+                <a class="nav-item" onclick="loadDoc('roi-calc')">33. ROI & Cashflow Projection</a>
+                <a class="nav-item" onclick="loadDoc('budget-track')">34. Budget Utilization Tracker</a>
+                <a class="nav-item" onclick="loadDoc('handover')">35. Project Handover Certificate</a>
+                <a class="nav-item" onclick="loadDoc('warranty')">36. Warranty & SLA Agreement</a>
+            </div>
+        </div>
+        
+        <p style="text-align:center; font-size:9px; color:#666; margin-top:10px;">DOCUMENTS 37-60 ARCHIVED FOR SCALE PHASE</p>
+    </div>
+
+    <div class="main-container">
+        <div class="top-bar">
+            <div class="status-tag"><i class="fas fa-database"></i> SYSTEM ONLINE | KES 65M BUDGET ALIGNED</div>
+            <div class="actions">
+                <button class="btn" onclick="toggleEdit()"><i class="fas fa-edit"></i> Edit Mode</button>
+                <button class="btn btn-primary" onclick="saveSystem()"><i class="fas fa-save"></i> Save System</button>
+                <button class="btn" onclick="window.print()"><i class="fas fa-file-pdf"></i> Export All</button>
+            </div>
+        </div>
+
+        <div class="viewport" id="master-viewer">
+
+            <!-- DOCUMENT 01 -->
+            <div id="doc-overview" class="document-section active">
+                <div class="doc-header">
+                    <h1>MASTER BUDGET EXECUTIVE SUMMARY</h1>
+                    <div class="doc-meta">Ref: ALT/BAL/BUDGET/2026/001 | Status: APPROVED</div>
+                </div>
+                <h2>Core Investment Breakdown (KES 65 Million)</h2>
+                <div class="highlight-box">
+                    <strong>Executive Note:</strong> This budget covers the complete turnkey establishment of the Balaji Hygiene Facility, including high-speed machinery, logistics, infrastructure, and a 3-month raw material buffer.
+                </div>
+                <table>
+                    <thead><tr><th>Cost Center</th><th>Allocation (KES)</th><th>%</th><th>Deliverables</th></tr></thead>
+                    <tbody contenteditable="true">
+                        <tr><td>Production Machinery</td><td>40,092,000</td><td>61.7%</td><td>FastCare (SS-300) & Sassy (DT 5.0) Lines</td></tr>
+                        <tr><td>Logistics & Commissioning</td><td>9,360,000</td><td>14.4%</td><td>Sea Freight, Duty, Installation, Training</td></tr>
+                        <tr><td>Infrastructure Setup</td><td>5,550,000</td><td>8.5%</td><td>Power Backup, Solar AC, RO Water, IT</td></tr>
+                        <tr><td>Raw Material Buffer</td><td>7,200,000</td><td>11.1%</td><td>3-Month Phase I Starter Stock</td></tr>
+                        <tr><td>QA & Licensing</td><td>1,440,000</td><td>2.2%</td><td>KEBS Lab Equipment, NEMA Licenses</td></tr>
+                        <tr><td>Contingency</td><td>1,358,000</td><td>2.1%</td><td>Risk Mitigation Fund</td></tr>
+                        <tr class="total-row"><td>TOTAL INVESTMENT</td><td>65,000,000</td><td>100%</td><td>Turnkey Operation</td></tr>
+                    </tbody>
+                </table>
+                <div class="sig-grid">
+                    <div class="sig-container" onclick="triggerUp('sig-ceo')">
+                        <i class="fas fa-signature sig-icon"></i>
+                        <div class="sig-placeholder">Mr. Umar (CEO)</div>
+                        <img id="img-sig-ceo">
+                        <input type="file" id="sig-ceo" hidden onchange="handleUp(this)">
+                    </div>
+                     <div class="sig-container" onclick="triggerUp('sig-cfo')">
+                        <i class="fas fa-signature sig-icon"></i>
+                        <div class="sig-placeholder">Mr. Collins (CFO)</div>
+                        <img id="img-sig-cfo">
+                        <input type="file" id="sig-cfo" hidden onchange="handleUp(this)">
+                    </div>
+                </div>
+            </div>
+
+            <!-- DOCUMENT 02 -->
+            <div id="doc-narrative" class="document-section">
+                <div class="doc-header"><h1>PROJECT MASTERPLAN NARRATIVE</h1><p class="doc-meta">Ref: ALT/BAL/NAR/2026/002 | Version: 1.0</p></div>
+                <div contenteditable="true">
+                    <h3>1. Strategic Intent</h3>
+                    <p>The Balaji Hygiene project represents a synchronized industrial leap into localized feminine hygiene manufacturing. By deploying the ALTOTECH SS-300 and DreamTec 5.0 lines, Balaji aims to disrupt the import-heavy market with a 30% cost advantage, ensuring affordable access to quality hygiene for East African women.</p>
+                    <h3>2. Execution Strategy</h3>
+                    <p>Initial setup focuses on site-readiness and technical staffing. Governance establishes clear decision gates and reporting cycles every 14 days to protect delivery timelines. Phased milestones ensure that documentation and acceptance certificates are logged at each stage.</p>
+                    <h3>3. Financial Controls</h3>
+                    <p>Finance schedules are synchronized to technical validation (FAT/SAT) to maintain a clean audit trail. A KES 65M budget has been ring-fenced, with specific allocations for machinery, logistics, and a 3-month raw material buffer to ensure uninterrupted production during the launch phase.</p>
+                </div>
+            </div>
+
+            <!-- DOCUMENT 03 -->
+            <div id="doc-market" class="document-section">
+                <div class="doc-header"><h1>MARKET RESEARCH & COMPETITOR ANALYSIS</h1><p class="doc-meta">Ref: ALT/BAL/MKT/2026/003 | Date: Nov 2025</p></div>
+                <div contenteditable="true">
+                    <h2>East Africa Sanitary Pad Market Size</h2>
+                    <table>
+                        <thead><tr><th>Country</th><th>Market Size (USD)</th><th>Growth Rate</th><th>Key Players</th><th>Import Dependency</th></tr></thead>
+                        <tbody>
+                            <tr><td>Kenya</td><td>85M</td><td>8.2%</td><td>Always, Kotex, Whisper</td><td>92%</td></tr>
+                            <tr><td>Tanzania</td><td>62M</td><td>7.5%</td><td>Stayfree, Local Brands</td><td>88%</td></tr>
+                            <tr><td>Uganda</td><td>48M</td><td>9.1%</td><td>Always, Softcare</td><td>95%</td></tr>
+                            <tr><td>Rwanda</td><td>22M</td><td>11.3%</td><td>Imports Only</td><td>100%</td></tr>
+                        </tbody>
+                    </table>
+                    <h2>Competitor Pricing Analysis</h2>
+                    <table>
+                        <thead><tr><th>Brand</th><th>Pack (8pcs)</th><th>Cost/KES</th><th>Distribution</th><th>Market Share</th></tr></thead>
+                        <tbody>
+                            <tr><td>Always Ultra</td><td>KES 180</td><td>KES 22.5</td><td>Supermarkets, Pharmacies</td><td>38%</td></tr>
+                            <tr><td>Kotex Secure</td><td>KES 165</td><td>KES 20.6</td><td>Retail Chains</td><td>25%</td></tr>
+                            <tr><td>Whisper Choice</td><td>KES 155</td><td>KES 19.4</td><td>General Trade</td><td>18%</td></tr>
+                            <tr><td><strong>Balaji FastCare</strong></td><td><strong>KES 120</strong></td><td><strong>KES 15.0</strong></td><td>Direct + Distributors</td><td>Target 15% Y1</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- DOCUMENT 04 -->
+            <div id="doc-swot" class="document-section">
+                <div class="doc-header"><h1>SWOT & RISK MITIGATION MATRIX</h1><p class="doc-meta">Ref: ALT/BAL/SWOT/2026/004</p></div>
+                <div contenteditable="true">
+                    <div class="highlight-box"><strong>Analysis Date:</strong> December 2025 | <strong>Responsible:</strong> Strategy Committee</div>
+                    <h2>SWOT Analysis</h2>
+                    <table>
+                        <thead><tr><th style="width:25%">Strengths</th><th style="width:25%">Weaknesses</th><th style="width:25%">Opportunities</th><th style="width:25%">Threats</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>• 30% cost advantage<br>• Turnkey technology<br>• Raw material control<br>• Local KEBS certification</td>
+                                <td>• New market entry<br>• Limited brand recognition<br>• Dependence on imports for SAP<br>• Initial capital intensity</td>
+                                <td>• 90% import substitution<br>• Government tax incentives<br>• Export to neighboring countries<br>• CSR partnerships</td>
+                                <td>• Currency fluctuation<br>• Port delays<br>• Aggressive competitor response<br>• Regulatory changes</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <h2>Risk Mitigation Matrix</h2>
+                    <table>
+                        <thead><tr><th>Risk</th><th>Probability</th><th>Impact</th><th>Mitigation Strategy</th><th>Owner</th></tr></thead>
+                        <tbody>
+                            <tr><td>Machinery delay at origin</td><td>Medium</td><td>High</td><td>45-day buffer, penalty clauses</td><td>Project Manager</td></tr>
+                            <tr><td>Customs clearance delays</td><td>High</td><td>Medium</td><td>Pre-clearance with agent, standby bonds</td><td>Logistics Head</td></tr>
+                            <tr><td>Power instability</td><td>Medium</td><td>High</td><td>100KVA generator, solar hybrid</td><td>Ops Manager</td></tr>
+                            <tr><td>Raw material price increase</td><td>Low</td><td>Medium</td><td>6-month forward contracts</td><td>Procurement</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- DOCUMENT 05 -->
+            <div id="doc-gov-structure" class="document-section">
+                <div class="doc-header"><h1>GOVERNANCE & DECISION GATES</h1><p class="doc-meta">Ref: ALT/BAL/GOV/2026/005 | Approval Level: Board</p></div>
+                <div contenteditable="true">
+                    <h2>Governance Structure</h2>
+                    <table>
+                        <thead><tr><th>Committee</th><th>Members</th><th>Frequency</th><th>Authority</th><th>Escalation Path</th></tr></thead>
+                        <tbody>
+                            <tr><td>Steering Committee</td><td>CEO, CFO, COO</td><td>Weekly</td><td>KES 5M</td><td>Board</td></tr>
+                            <tr><td>Technical Committee</td><td>Plant Head, Engineer, QA</td><td>Bi-weekly</td><td>KES 2M</td><td>Steering Committee</td></tr>
+                            <tr><td>Procurement Committee</td><td>CFO, Procurement Head</td><td>As needed</td><td>KES 1M</td><td>Steering Committee</td></tr>
+                            <tr><td>Risk Committee</td><td>All HODs</td><td>Monthly</td><td>Recommendations</td><td>Board</td></tr>
+                        </tbody>
+                    </table>
+                    <h2>Decision Gates Timeline</h2>
+                    <table>
+                        <thead><tr><th>Gate</th><th>Decision Required</th><th>Documentation</th><th>Due Date</th><th>Outcome</th></tr></thead>
+                        <tbody>
+                            <tr><td>Gate 1</td><td>Budget Approval</td><td>Business Case</td><td>Dec 15</td><td>Approved</td></tr>
+                            <tr><td>Gate 2</td><td>Supplier Selection</td><td>RFQ Analysis</td><td>Jan 10</td><td>Pending</td></tr>
+                            <tr><td>Gate 3</td><td>Contract Signing</td><td>Final Contract</td><td>Jan 25</td><td>Pending</td></tr>
+                            <tr><td>Gate 4</td><td>FAT Approval</td><td>Test Certificates</td><td>Mar 10</td><td>Pending</td></tr>
+                            <tr><td>Gate 5</td><td>Commissioning</td><td>SAT Report</td><td>Apr 15</td><td>Pending</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- DOCUMENT 06 -->
+            <div id="doc-rfq" class="document-section">
+                <div class="doc-header"><h1>REQUEST FOR QUOTATION (RFQ)</h1><p class="doc-meta">Ref: ALT/BAL/RFQ/2026/006 | Issued: Nov 20, 2025</p></div>
+                <div contenteditable="true">
+                    <h2>To: Prospective Machinery Suppliers</h2>
+                    <p><strong>Subject:</strong> RFQ for Sanitary Pad Manufacturing Lines - Balaji Hygiene Ltd</p>
+                    <h3>Technical Requirements</h3>
+                    <table>
+                        <thead><tr><th>Parameter</th><th>SS-300 Line</th><th>DT 5.0 Line</th></tr></thead>
+                        <tbody>
+                            <tr><td>Speed (pads/min)</td><td>300-350</td><td>120-150</td></tr>
+                            <tr><td>Power Consumption</td><td>45 KVA</td><td>18 KVA</td></tr>
+                            <tr><td>Floor Space</td><td>12m x 5m</td><td>8m x 4m</td></tr>
+                            <tr><td>Manpower Required</td><td>3 operators</td><td>2 operators</td></tr>
+                            <tr><td>Raw Material Width</td><td>500mm</td><td>320mm</td></tr>
+                        </tbody>
+                    </table>
+                    <h3>Commercial Terms Required</h3>
+                    <ul>
+                        <li>Price: CIF Mombasa, Kenya</li>
+                        <li>Payment: 50% advance, 30% pre-shipment, 20% after commissioning</li>
+                        <li>Warranty: 18 months on all parts</li>
+                        <li>Training: 2 weeks onsite training for 6 operators</li>
+                        <li>Delivery: 60 days from order confirmation</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- DOCUMENT 07 -->
+            <div id="doc-quotation" class="document-section">
+                <div class="doc-header"><h1>COMMERCIAL QUOTATION (APPROVED)</h1><p class="doc-meta">Ref: ALTO/BAL/MACH/2026/007 | Date: Dec 2025</p></div>
+                <div class="highlight-box"><strong>Scope:</strong> Supply, Delivery, Installation & Commissioning of Sanitary Pad Manufacturing Lines.</div>
+                <table>
+                    <thead><tr><th>Item</th><th>Description</th><th>Qty</th><th>USD Price</th><th>Total (KES)</th></tr></thead>
+                    <tbody contenteditable="true">
+                        <tr><td>1</td><td><strong>Altotech SS-300</strong> Economy Line (500 ppm)</td><td>1</td><td>$268,000</td><td>34,840,000</td></tr>
+                        <tr><td>2</td><td><strong>DreamTec 5.0</strong> Premium Line (Ultrasonic)</td><td>1</td><td>$58,900</td><td>7,657,000</td></tr>
+                        <tr><td>3</td><td><strong>Trade-In Credit</strong> (DreamTec 3.2 Contribution)</td><td>(1)</td><td>($18,500)</td><td>(2,405,000)</td></tr>
+                        <tr class="total-row"><td colspan="3">NET MACHINERY COST</td><td>$308,400</td><td>40,092,000</td></tr>
+                        <tr><td>4</td><td><strong>Ops Bundle:</strong> Freight, Clearance, Install</td><td>1</td><td>$72,000</td><td>9,360,000</td></tr>
+                        <tr><td>5</td><td><strong>Raw Material Activation</strong> (Phase I)</td><td>1</td><td>$27,692</td><td>3,600,000</td></tr>
+                        <tr class="total-row" style="background:#e0f7fa; border-top:3px solid #000"><td colspan="3">GRAND TOTAL (CIF MOMBASA)</td><td>$408,092</td><td>53,052,000</td></tr>
+                    </tbody>
+                </table>
+                <p><strong>Terms:</strong> 50% Deposit, 30% Pre-Shipment, 20% Commissioning.</p>
+                <div class="sig-grid">
+                    <div class="sig-container" onclick="triggerUp('q-sup')"><div class="sig-placeholder">Supplier Stamp</div><img id="img-q-sup"><input type="file" id="q-sup" hidden onchange="handleUp(this)"></div>
+                    <div class="sig-container" onclick="triggerUp('q-buy')"><div class="sig-placeholder">Buyer Approval</div><img id="img-q-buy"><input type="file" id="q-buy" hidden onchange="handleUp(this)"></div>
+                </div>
+            </div>
+
+            <!-- DOCUMENT 08 -->
+            <div id="doc-proforma" class="document-section">
+                <div class="doc-header"><h1>PROFORMA INVOICE (PI)</h1><p class="doc-meta">Ref: ALT/BAL/PI/2026/008 | Validity: 30 days</p></div>
+                <div contenteditable="true">
+                    <table>
+                        <thead><tr><th>Description</th><th>Quantity</th><th>Unit Price (USD)</th><th>Amount (USD)</th></tr></thead>
+                        <tbody>
+                            <tr><td>Altotech SS-300 Sanitary Pad Production Line</td><td>1 set</td><td>268,000</td><td>268,000</td></tr>
+                            <tr><td>DreamTec 5.0 Ultrasonic Production Line</td><td>1 set</td><td>58,900</td><td>58,900</td></tr>
+                            <tr><td>Spare Parts Package (18 months operation)</td><td>1 set</td><td>15,000</td><td>15,000</td></tr>
+                            <tr><td>Sea Freight & Insurance to Mombasa</td><td>1 lot</td><td>18,500</td><td>18,500</td></tr>
+                            <tr><td>Installation & Commissioning Service</td><td>30 man-days</td><td>12,000</td><td>12,000</td></tr>
+                            <tr><td>Operator Training Program</td><td>6 persons</td><td>4,500</td><td>4,500</td></tr>
+                            <tr class="total-row"><td colspan="3">TOTAL USD</td><td>376,900</td></tr>
+                            <tr><td colspan="3"><strong>Less: Trade-in Allowance (DreamTec 3.2)</strong></td><td>(18,500)</td></tr>
+                            <tr class="total-row"><td colspan="3"><strong>NET AMOUNT DUE</strong></td><td><strong>358,400</strong></td></tr>
+                        </tbody>
+                    </table>
+                    <h3>Payment Instructions</h3>
+                    <p>Bank: China Construction Bank, Guangzhou<br>
+                    Account Name: Altovex Global Logistics Co Ltd<br>
+                    USD Account: 6543-2187-0098-3321<br>
+                    SWIFT: CCBOCNBJGDX</p>
+                </div>
+            </div>
+
+            <!-- DOCUMENT 09 -->
+            <div id="doc-contract" class="document-section">
+                <div class="doc-header"><h1>BINDING SUPPLY CONTRACT</h1><p class="doc-meta">Ref: ALT/BAL/CON/2026/009 | Parties: Balaji Hygiene Ltd & Altovex Global</p></div>
+                <div contenteditable="true">
+                    <h2>Contract Agreement</h2>
+                    <p><strong>THIS AGREEMENT</strong> is made on [Date] between BALAJI HYGIENE LTD (Buyer) and ALTOVEX GLOBAL LOGISTICS CO LTD (Supplier).</p>
+                    <h3>1. Scope of Supply</h3>
+                    <p>Supplier shall supply, deliver, install and commission the machinery as detailed in Annex A.</p>
+                    <h3>2. Contract Price</h3>
+                    <p>Total contract price: USD 358,400 (Three Hundred Fifty-Eight Thousand Four Hundred US Dollars).</p>
+                    <h3>3. Payment Terms</h3>
+                    <p>50% upon signing, 30% before shipment, 20% after successful commissioning.</p>
+                    <h3>4. Delivery</h3>
+                    <p>Delivery: CIF Mombasa, Kenya. Time: 60 days from receipt of advance payment.</p>
+                    <h3>5. Warranties</h3>
+                    <p>18 months warranty on all parts excluding consumables.</p>
+                    <h3>6. Governing Law</h3>
+                    <p>This contract shall be governed by the laws of Kenya.</p>
+                    <div class="sig-grid" style="margin-top:60px;">
+                        <div class="sig-container" onclick="triggerUp('con-buyer')">
+                            <div class="sig-placeholder">Buyer: Balaji Hygiene Ltd</div>
+                            <img id="img-con-buyer"><input type="file" id="con-buyer" hidden onchange="handleUp(this)">
+                        </div>
+                        <div class="sig-container" onclick="triggerUp('con-supplier')">
+                            <div class="sig-placeholder">Supplier: Altovex Global</div>
+                            <img id="img-con-supplier"><input type="file" id="con-supplier" hidden onchange="handleUp(this)">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DOCUMENT 10 -->
+            <div id="doc-lpo" class="document-section">
+                <div class="doc-header"><h1>LOCAL PURCHASE ORDER (LPO)</h1><p class="doc-meta">Ref: BAL/LPO/2026/010 | Date: Jan 2026</p></div>
+                <div contenteditable="true">
+                    <h2>To: Altovex Global Logistics Co Ltd</h2>
+                    <p><strong>Please supply the following:</strong></p>
+                    <table>
+                        <thead><tr><th>Item</th><th>Description</th><th>Qty</th><th>Unit Price (USD)</th><th>Total (USD)</th></tr></thead>
+                        <tbody>
+                            <tr><td>1</td><td>Altotech SS-300 Production Line</td><td>1</td><td>268,000</td><td>268,000</td></tr>
+                            <tr><td>2</td><td>DreamTec 5.0 Ultrasonic Line</td><td>1</td><td>58,900</td><td>58,900</td></tr>
+                            <tr><td>3</td><td>Installation & Commissioning</td><td>1</td><td>12,000</td><td>12,000</td></tr>
+                            <tr><td>4</td><td>Training Program</td><td>1</td><td>4,500</td><td>4,500</td></tr>
+                            <tr class="total-row"><td colspan="4">GRAND TOTAL</td><td>343,400</td></tr>
+                        </tbody>
+                    </table>
+                    <p><strong>Delivery:</strong> Within 60 days from receipt of advance payment<br>
+                    <strong>Payment:</strong> As per contract terms<br>
+                    <strong>Authorized by:</strong> Procurement Department, Balaji Hygiene Ltd</p>
+                </div>
+            </div>
+
+            <!-- DOCUMENT 11 -->
+            <div id="doc-annex-rm" class="document-section">
+                <div class="doc-header"><h1>ANNEX RM-1: RAW MATERIALS SPECIFICATION</h1><p class="doc-meta">Ref: ALT/BAL/RAW/2026/011</p></div>
+                <div contenteditable="true">
+                    <h2>Phase I Raw Material Requirements (3 Months)</h2>
+                    <table>
+                        <thead><tr><th>Material</th><th>Specification</th><th>Monthly Usage</th><th>3-Month Stock</th><th>Supplier</th></tr></thead>
+                        <tbody>
+                            <tr><td>Top Sheet</td><td>PE perforated, 15gsm</td><td>800 kg</td><td>2,400 kg</td><td>Guangzhou Nonwoven</td></tr>
+                            <tr><td>Core Wrap</td><td>Crepe paper, 40gsm</td><td>1,200 kg</td><td>3,600 kg</td><td>Xiamen Paper</td></tr>
+                            <tr><td>SAP</td><td>Superabsorbent polymer</td><td>600 kg</td><td>1,800 kg</td><td>BASF / Nippon Shokubai</td></tr>
+                            <tr><td>Fluff Pulp</td><td>Bleached softwood</td><td>1,500 kg</td><td>4,500 kg</td><td>Asia Pulp & Paper</td></tr>
+                            <tr><td>Back Sheet</td><td>PE film, 12 micron</td><td>1,000 kg</td><td>3,000 kg</td><td>Zhejiang Film</td></tr>
+                            <tr><td>Hot Melt Adhesive</td><td>EVA based</td><td>200 kg</td><td>600 kg</td><td>Henkel/Bostik</td></tr>
+                            <tr><td>Release Paper</td><td>Siliconized, 60gsm</td><td>300 rolls</td><td>900 rolls</td><td>Suzhou Paper</td></tr>
+                            <tr class="total-row"><td colspan="3">TOTAL COST (KES)</td><td colspan="2">7,200,000</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- DOCUMENT 12 -->
+            <div id="doc-payment" class="document-section">
+                <div class="doc-header"><h1>MILESTONE PAYMENT SCHEDULE</h1><p class="doc-meta">Ref: ALT/BAL/PAY/2026/012</p></div>
+                <table>
+                    <thead><tr><th>Tranche</th><th>%</th><th>Amount (KES)</th><th>Trigger Event</th><th>Timeline</th></tr></thead>
+                    <tbody contenteditable="true">
+                        <tr><td><strong>T1</strong></td><td>50%</td><td>26,526,000</td><td>Contract Signing & LC Opening</td><td>Day 0</td></tr>
+                        <tr><td><strong>T2</strong></td><td>30%</td><td>15,915,600</td><td>Factory Acceptance Test (FAT) Approval</td><td>Day 45</td></tr>
+                        <tr><td><strong>T3</strong></td><td>10%</td><td>5,305,200</td><td>Bill of Lading & Shipping Docs</td><td>Day 60</td></tr>
+                        <tr><td><strong>T4</strong></td><td>10%</td><td>5,305,200</td><td>Final Commissioning & Handover</td><td>Day 90</td></tr>
+                        <tr class="total-row"><td colspan="2">TOTAL</td><td>53,052,000</td><td colspan="2">Full Project Value</td></tr>
+                    </tbody>
+                </table>
+                 <div class="sig-grid">
+                    <div class="sig-container" onclick="triggerUp('pay-fin')"><div class="sig-placeholder">Finance Director</div><img id="img-pay-fin"><input type="file" id="pay-fin" hidden onchange="handleUp(this)"></div>
+                </div>
+            </div>
+
+            <!-- DOCUMENT 13 -->
+            <div id="doc-lc-request" class="document-section">
+                <div class="doc-header"><h1>LC ISSUANCE REQUEST LETTER</h1><p class="doc-meta">Ref: ALT/BAL/LC/2026/013 | To: Standard Chartered Bank</p></div>
+                <div contenteditable="true" style="font-size:10pt; line-height:1.6;">
+                    <p><strong>Date:</strong> January 10, 2026</p>
+                    <p><strong>To:</strong> The Branch Manager, Standard Chartered Bank, Nairobi.</p>
+                    <p><strong>RE: Request for Irrevocable Confirmed Letter of Credit</strong></p>
+                    <p>We request the issuance of an LC in favor of <strong>Altovex Global Logistics Co Ltd</strong> for <strong>USD 215,880.00</strong> (Approx 50% cover of machinery value).</p>
+                    <p><strong>Tenor:</strong> 90 Days Sight.<br><strong>Port of Loading:</strong> Guangzhou, China.<br><strong>Port of Discharge:</strong> Mombasa, Kenya.<br><strong>Rules:</strong> UCP 600.</p>
+                    <p><strong>Documents Required:</strong><br>
+                    1. Commercial Invoice (3 copies)<br>
+                    2. Packing List<br>
+                    3. Bill of Lading<br>
+                    4. Certificate of Origin<br>
+                    5. Inspection Certificate</p>
+                </div>
+                 <div class="sig-container" style="width:250px; margin-top:50px;" onclick="triggerUp('lc-sig')">
+                    <div class="sig-placeholder">Authorized Signatory</div><img id="img-lc-sig"><input type="file" id="lc-sig" hidden onchange="handleUp(this)">
+                </div>
+            </div>
+
+            <!-- DOCUMENT 14 -->
+            <div id="doc-guarantee" class="document-section">
+                <div class="doc-header"><h1>CORPORATE GUARANTEE DRAFT</h1><p class="doc-meta">Ref: ALT/BAL/GUA/2026/014</p></div>
+                <div contenteditable="true">
+                    <h2>Performance Guarantee</h2>
+                    <p><strong>TO:</strong> BALAJI HYGIENE LTD<br>
+                    <strong>FROM:</strong> ALTOVEX GLOBAL LOGISTICS CO LTD</p>
+                    <p>In consideration of Balaji Hygiene Ltd entering into Contract No. ALT/BAL/CON/2026/009 with us, we hereby irrevocably guarantee the due performance of the said contract.</p>
+                    <p><strong>Guarantee Amount:</strong> USD 71,680 (20% of contract value)<br>
+                    <strong>Validity:</strong> Until successful commissioning and SAT completion<br>
+                    <strong>Claim:</strong> Payable on first written demand</p>
+                    <div class="sig-grid">
+                        <div class="sig-container" onclick="triggerUp('gua-supp')">
+                            <div class="sig-placeholder">Supplier Director</div>
+                            <img id="img-gua-supp"><input type="file" id="gua-supp" hidden onchange="handleUp(this)">
+                        </div>
+                        <div class="sig-container" onclick="triggerUp('gua-bank')">
+                            <div class="sig-placeholder">Bank Seal</div>
+                            <img id="img-gua-bank"><input type="file" id="gua-bank" hidden onchange="handleUp(this)">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DOCUMENT 15 -->
+            <div id="doc-insurance" class="document-section">
+                <div class="doc-header"><h1>MARINE INSURANCE POLICY</h1><p class="doc-meta">Ref: ALT/BAL/INS/2026/015 | Insurer: CIC Insurance Group</p></div>
+                <div contenteditable="true">
+                    <h2>Open Marine Cover Note</h2>
+                    <table>
+                        <thead><tr><th>Particular</th><th>Details</th></tr></thead>
+                        <tbody>
+                            <tr><td>Policy Holder</td><td>Balaji Hygiene Ltd</td></tr>
+                            <tr><td>Insured Value</td><td>USD 376,900 (110% of CIF value)</td></tr>
+                            <tr><td>Coverage</td><td>Institute Cargo Clauses (A) - All Risks</td></tr>
+                            <tr><td>Voyage</td><td>Guangzhou, China to Mombasa, Kenya</td></tr>
+                            <tr><td>Mode of Transport</td><td>Sea (Containerized)</td></tr>
+                            <tr><td>Premium Rate</td><td>0.15% of insured value</td></tr>
+                            <tr><td>Premium Amount</td><td>USD 565.35</td></tr>
+                            <tr><td>Claims Payable At</td><td>Nairobi, Kenya</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- DOCUMENT 16 -->
+            <div id="doc-spec-dt5" class="document-section">
+                <div class="doc-header"><h1>DREAMTEC 5.0 TECHNICAL SPECIFICATIONS</h1><p class="doc-meta">Ref: ALT/TECH/DT5/2026/016</p></div>
+                <div contenteditable="true">
+                    <h2>Machine Configuration</h2>
+                    <table>
+                        <thead><tr><th>Parameter</th><th>Specification</th></tr></thead>
+                        <tbody>
+                            <tr><td>Model</td><td>DreamTec 5.0 Ultrasonic</td></tr>
+                            <tr><td>Production Speed</td><td>120-150 pads/minute</td></tr>
+                            <tr><td>Power Requirement</td><td>18 KVA, 380V/50Hz/3Phase</td></tr>
+                            <tr><td>Air Pressure</td><td>0.6-0.8 MPa</td></tr>
+                            <tr><td>Machine Weight</td><td>Approx 3,500 kg</td></tr>
+                            <tr><td>Floor Space</td><td>8m (L) x 4m (W) x 2.2m (H)</td></tr>
+                            <tr><td>Control System</td><td>PLC + Touch Screen HMI</td></tr>
+                            <tr><td>Sealing Method</td><td>Ultrasonic + Hot Air</td></tr>
+                        </tbody>
+                    </table>
+                    <h2>Output Specifications</h2>
+                    <table>
+                        <thead><tr><th>Pad Type</th><th>Length (mm)</th><th>Width (mm)</th><th>Thickness (mm)</th><th>Wings</th></tr></thead>
+                        <tbody>
+                            <tr><td>Regular</td><td>235</td><td>65-75</td><td>2.8-3.2</td><td>No</td></tr>
+                            <tr><td>Super</td><td>245</td><td>70-80</td><td>3.0-3.5</td><td>Yes</td></tr>
+                            <tr><td>Night</td><td>280</td><td>75-85</td><td>3.2-3.8</td><td>Yes</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- DOCUMENT 17 -->
+            <div id="doc-spec-ss300" class="document-section">
+                <div class="doc-header"><h1>ALTO TECH SS-300 TECHNICAL SPECIFICATIONS</h1><p class="doc-meta">Ref: ALT/TECH/SS300/2026/017</p></div>
+                <div contenteditable="true">
+                    <h2>High-Speed Production Line</h2>
+                    <table>
+                        <thead><tr><th>Section</th><th>Component</th><th>Specification</th></tr></thead>
+                        <tbody>
+                            <tr><td>Unwinding</td><td>Top Sheet Unwind</td><td>Auto tension, 600mm max width</td></tr>
+                            <tr><td>Core Forming</td><td>SAP/Fluff Mixing</td><td>Precision dosing, ±1% accuracy</td></tr>
+                            <tr><td>Shaping</td><td>Pressurized Molding</td><td>Hydraulic, temperature controlled</td></tr>
+                            <tr><td>Sealing</td><td>Ultrasonic Units</td><td>40kHz, 6 stations</td></tr>
+                            <tr><td>Cutting</td><td>Rotary Die Cutter</td><td>Servo-driven, quick change</td></tr>
+                            <tr><td>Packaging</td><td>Auto Wrapper</td><td>8 pads/pack, shrink film</td></tr>
+                        </tbody>
+                    </table>
+                    <h2>Performance Metrics</h2>
+                    <table>
+                        <thead><tr><th>Metric</th><th>Value</th></tr></thead>
+                        <tbody>
+                            <tr><td>Theoretical Speed</td><td>350 pads/minute</td></tr>
+                            <tr><td>Practical Output</td><td>280-300 pads/minute</td></tr>
+                            <tr><td>Material Waste</td><td>< 3%</td></tr>
+                            <tr><td>Changeover Time</td><td>15-20 minutes</td></tr>
+                            <tr><td>Power Consumption</td><td>45 KVA peak</td></tr>
+                            <tr><td>Compressed Air</td><td>0.8 m³/min @ 0.7MPa</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- DOCUMENT 18 -->
+            <div id="doc-layout" class="document-section">
+                <div class="doc-header"><h1>FACTORY FLOOR LAYOUT PLAN</h1><p class="doc-meta">Ref: ALT/BAL/LAY/2026/018 | Area: 3,000 sq ft</p></div>
+                <div contenteditable="true">
+                    <h2>Production Area Layout</h2>
+                    <div style="border:1px solid #ccc; padding:20px; margin:20px 0; background:#f9f9f9; min-height:300px;">
+                        <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:10px;">
+                            <div style="border:2px solid #003366; padding:10px; text-align:center; background:#e6f3ff;"><strong>SS-300 Line</strong><br>12m x 5m</div>
+                            <div style="border:2px solid #800020; padding:10px; text-align:center; background:#ffe6e6;"><strong>DT 5.0 Line</strong><br>8m x 4m</div>
+                            <div style="border:2px solid #666; padding:10px; text-align:center; background:#f0f0f0;"><strong>Raw Material Store</strong><br>6m x 8m</div>
+                            <div style="border:2px solid #666; padding:10px; text-align:center; background:#f0f0f0;"><strong>Finished Goods</strong><br>6m x 6m</div>
+                            <div style="border:2px solid #666; padding:10px; text-align:center; background:#f0f0f0; grid-column:span 2;"><strong>QA Laboratory</strong><br>4m x 5m</div>
+                            <div style="border:2px solid #666; padding:10px; text-align:center; background:#f0f0f0;"><strong>Utilities</strong><br>3m x 4m</div>
+                            <div style="border:2px solid #666; padding:10px; text-align:center; background:#f0f0f0;"><strong>Office</strong><br>4m x 4m</div>
+                        </div>
+                    </div>
+                    <h2>Traffic Flow</h2>
+                    <ul>
+                        <li><strong>Raw Material In:</strong> North entrance → Store → Production</li>
+                        <li><strong>Production Flow:</strong> Store → SS-300/DT5.0 → Packaging → Finished Goods</li>
+                        <li><strong>Finished Goods Out:</strong> Finished Goods → South exit</li>
+                        <li><strong>Personnel Flow:</strong> Separate entry/exit, changing room access</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- DOCUMENT 19 -->
+            <div id="doc-utility" class="document-section">
+                <div class="doc-header"><h1>UTILITY REQUIREMENT CHART</h1><p class="doc-meta">Ref: ALT/BAL/UTIL/2026/019</p></div>
+                <div contenteditable="true">
+                    <h2>Power Requirements</h2>
+                    <table>
+                        <thead><tr><th>Equipment</th><th>Power (KVA)</th><th>Phase</th><th>Backup Required</th></tr></thead>
+                        <tbody>
+                            <tr><td>SS-300 Line</td><td>45</td><td>3-Phase</td><td>Yes (Generator)</td></tr>
+                            <tr><td>DT 5.0 Line</td><td>18</td><td>3-Phase</td><td>Yes (Generator)</td></tr>
+                            <tr><td>Air Compressor</td><td>15</td><td>3-Phase</td><td>No</td></tr>
+                            <tr><td>Chiller Unit</td><td>10</td><td>3-Phase</td><td>No</td></tr>
+                            <tr><td>Lighting & Office</td><td>8</td><td>1-Phase</td><td>Partial (UPS)</td></tr>
+                            <tr><td>Air Conditioning</td><td>12</td><td>3-Phase</td><td>No</td></tr>
+                            <tr class="total-row"><td><strong>TOTAL PEAK LOAD</strong></td><td><strong>108 KVA</strong></td><td colspan="2"><strong>Recommended: 125 KVA connection</strong></td></tr>
+                        </tbody>
+                    </table>
+                    <h2>Other Utilities</h2>
+                    <table>
+                        <thead><tr><th>Utility</th><th>Requirement</th><th>Source</th><th>Quality Standard</th></tr></thead>
+                        <tbody>
+                            <tr><td>Compressed Air</td><td>1.2 m³/min @ 0.8MPa</td><td>Air Compressor (Oil-free)</td><td>ISO 8573-1 Class 2</td></tr>
+                            <tr><td>Water</td><td>500 L/day</td><td>Borehole + RO System</td><td>pH 6.5-7.5, TDS < 50ppm</td></tr>
+                            <tr><td>Ventilation</td><td>10 air changes/hour</td><td>Exhaust Fans + AC</td><td>Temp: 22-26°C, RH: 45-55%</td></tr>
+                            <tr><td>Internet</td><td>50 Mbps dedicated</td><td>Fiber Connection</td><td>For ERP & monitoring</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- DOCUMENT 20 -->
+            <div id="doc-bom" class="document-section">
+                <div class="doc-header"><h1>BILL OF MATERIALS (BOM)</h1><p class="doc-meta">Ref: ALT/BAL/BOM/2026/020 | Product: FastCare Regular</p></div>
+                <div contenteditable="true">
+                    <h2>Per Pad Material Consumption</h2>
+                    <table>
+                        <thead><tr><th>Component</th><th>Material</th><th>Weight (g)</th><th>Cost/KES</th><th>Supplier</th></tr></thead>
+                        <tbody>
+                            <tr><td>Top Sheet</td><td>PE Nonwoven</td><td>0.45</td><td>0.45</td><td>Guangzhou</td></tr>
+                            <tr><td>Core</td><td>Fluff Pulp + SAP</td><td>4.20</td><td>2.10</td><td>APP + BASF</td></tr>
+                            <tr><td>Core Wrap</td><td>Crepe Paper</td><td>0.80</td><td>0.32</td><td>Xiamen</td></tr>
+                            <tr><td>Back Sheet</td><td>PE Film</td><td>0.65</td><td>0.52</td><td>Zhejiang</td></tr>
+                            <tr><td>Adhesive</td><td>Hot Melt</td><td>0.15</td><td>0.30</td><td>Henkel</td></tr>
+                            <tr><td>Release Paper</td><td>Siliconized</td><td>0.60</td><td>0.48</td><td>Suzhou</td></tr>
+                            <tr><td>Packaging</td><td>Film + Carton</td><td>1.50</td><td>1.20</td><td>Local</td></tr>
+                            <tr class="total-row"><td><strong>TOTAL PER PAD</strong></td><td><strong></strong></td><td><strong>8.35g</strong></td><td><strong>5.37 KES</strong></td><td></td></tr>
+                            <tr><td><strong>Per Pack (8 pads)</strong></td><td></td><td><strong>66.8g</strong></td><td><strong>42.96 KES</strong></td><td></td></tr>
+                            <tr><td><strong>Selling Price (Pack)</strong></td><td></td><td></td><td><strong>120.00 KES</strong></td><td><strong>64.2% GM</strong></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- DOCUMENT 21 -->
+            <div id="doc-mvp-trk" class="document-section">
+                <div class="doc-header"><h1>ONE-YEAR MVP EXECUTION TRACKER</h1><p class="doc-meta">Ref: ALT/BAL/MVP/2026/021</p></div>
+                <h3>Quarter 1: Foundation (Day 1 - 90)</h3>
+                <table>
+                    <thead><tr><th>Milestone</th><th>Description</th><th>Target</th><th>Status</th></tr></thead>
+                    <tbody contenteditable="true">
+                        <tr><td>M1.0</td><td>Contract Execution & Deposit</td><td>Day 7</td><td><b>Completed</b></td></tr>
+                        <tr><td>M1.1</td><td>Factory Site Prep (Utilities)</td><td>Day 21</td><td>In Progress</td></tr>
+                        <tr><td>M1.2</td><td>Raw Material Sourcing</td><td>Day 30</td><td>Pending</td></tr>
+                        <tr><td>M2.0</td><td>Machinery FAT (China)</td><td>Day 45</td><td>Pending</td></tr>
+                        <tr><td>M3.0</td><td>Shipping & Clearance</td><td>Day 60</td><td>Pending</td></tr>
+                        <tr><td>M4.0</td><td>Installation & Training</td><td>Day 80</td><td>Pending</td></tr>
+                        <tr><td>M5.0</td><td>Commercial Launch</td><td>Day 90</td><td>Pending</td></tr>
+                    </tbody>
+                </table>
+                <h3>Quarter 2: Ramp-up (Day 91 - 180)</h3>
+                <table>
+                    <thead><tr><th>Milestone</th><th>Description</th><th>Target</th><th>Status</th></tr></thead>
+                    <tbody>
+                        <tr><td>M6.0</td><td>Production @ 40% capacity</td><td>Day 120</td><td>Pending</td></tr>
+                        <tr><td>M7.0</td><td>KEBS Certification Received</td><td>Day 150</td><td>Pending</td></tr>
+                        <tr><td>M8.0</td><td>First Distributor Contracts</td><td>Day 180</td><td>Pending</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- DOCUMENT 22 -->
+            <div id="doc-milestones" class="document-section">
+                <div class="doc-header"><h1>MILESTONE VERIFICATION LOG</h1><p class="doc-meta">Ref: ALT/BAL/MSL/2026/022</p></div>
+                <div contenteditable="true">
+                    <table>
+                        <thead><tr><th>Milestone</th><th>Verification Method</th><th>Acceptance Criteria</th><th>Verified By</th><th>Date</th><th>Status</th></tr></thead>
+                        <tbody>
+                            <tr><td>Contract Signing</td><td>Signed copies</td><td>All parties signed</td><td>Legal Dept</td><td>Dec 15</td><td>✓ Complete</td></tr>
+                            <tr><td>LC Opening</td><td>Bank confirmation</td><td>LC issued per terms</td><td>Finance</td><td>Jan 10</td><td>✓ Complete</td></tr>
+                            <tr><td>Site Preparation</td><td>Site inspection</td><td>Power, floor, AC ready</td><td>Plant Manager</td><td>Jan 30</td><td>In Progress</td></tr>
+                            <tr><td>FAT Completion</td><td>Test report + video</td><td>All functions operational</td><td>QA Team</td><td>Mar 10</td><td>Pending</td></tr>
+                            <tr><td>Shipment</td><td>Bill of Lading</td><td>Equipment loaded</td><td>Logistics</td><td>Mar 25</td><td>Pending</td></tr>
+                            <tr><td>Customs Clearance</td><td>Release order</td><td>Duty paid, cleared</td><td>Clearing Agent</td><td>Apr 15</td><td>Pending</td></tr>
+                            <tr><td>SAT Completion</td><td>Performance test</td><td>95% efficiency, 3 days run</td><td>Technical Team</td><td>May 5</td><td>Pending</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- DOCUMENT 23 -->
+            <div id="doc-logistics" class="document-section">
+                <div class="doc-header"><h1>LOGISTICS & FREIGHT PLAN</h1><p class="doc-meta">Ref: ALT/BAL/LOG/2026/023 | Route: Guangzhou → Mombasa</p></div>
+                <div contenteditable="true">
+                    <h2>Shipping Details</h2>
+                    <table>
+                        <thead><tr><th>Leg</th><th>Mode</th><th>Transit Time</th><th>Cost (USD)</th><th>Service Provider</th></tr></thead>
+                        <tbody>
+                            <tr><td>Origin Haulage</td><td>Truck</td><td>2 days</td><td>1,500</td><td>Local Haulier</td></tr>
+                            <tr><td>Ocean Freight</td><td>40ft HC Container</td><td>28 days</td><td>4,800</td><td>Maersk Line</td></tr>
+                            <tr><td>Marine Insurance</td><td>Insurance</td><td>N/A</td><td>565</td><td>CIC Insurance</td></tr>
+                            <tr><td>Port Charges</td><td>Origin/Destination</td><td>N/A</td><td>1,200</td><td>Port Authority</td></tr>
+                            <tr><td>Destination Haulage</td><td>Truck (Msa-Nbi)</td><td>1 day</td><td>1,800</td><td>Multiple Freighters</td></tr>
+                            <tr class="total-row"><td colspan="3">TOTAL LOGISTICS COST</td><td>9,865</td><td></td></tr>
+                        </tbody>
+                    </table>
+                    <h2>Container Details</h2>
+                    <p><strong>Container No:</strong> MSKU 1234567 (40ft High Cube)<br>
+                    <strong>Gross Weight:</strong> 18,500 kg<br>
+                    <strong>Volume:</strong> 67.7 m³<br>
+                    <strong>Contents:</strong><br>
+                    • SS-300 Line (12 crates)<br>
+                    • DT 5.0 Line (8 crates)<br>
+                    • Spare parts (3 crates)<br>
+                    • Tools & accessories (2 crates)</p>
+                </div>
+            </div>
+
+            <!-- DOCUMENT 24 -->
+            <div id="doc-customs" class="document-section">
+                <div class="doc-header"><h1>CUSTOMS CLEARANCE & DUTY PLAN</h1><p class="doc-meta">Ref: ALT/BAL/CUS/2026/024 | HS Code: 8438.80.00</p></div>
+                <div contenteditable="true">
+                    <h2>Duty Calculation</h2>
+                    <table>
+                        <thead><tr><th>Duty Type</th><th>Rate</th><th>Calculation Base</th><th>Amount (KES)</th></tr></thead>
+                        <tbody>
+                            <tr><td>Import Duty</td><td>10%</td><td>CIF Value</td><td>5,305,200</td></tr>
+                            <tr><td>Excise Duty</td><td>0%</td><td>N/A</td><td>0</td></tr>
+                            <tr><td>VAT</td><td>16%</td><td>Duty Paid Value</td><td>8,488,320</td></tr>
+                            <tr><td>IDF</td><td>2.5%</td><td>CIF Value</td><td>1,326,300</td></tr>
+                            <tr><td>RL</td><td>1.8%</td><td>CIF Value</td><td>954,936</td></tr>
+                            <tr class="total-row"><td><strong>TOTAL DUTY & TAXES</strong></td><td colspan="2"></td><td><strong>16,074,756</strong></td></tr>
+                        </tbody>
+                    </table>
+                    <h2>Required Documents</h2>
+                    <ul>
+                        <li>Commercial Invoice (4 copies)</li>
+                        <li>Packing List</li>
+                        <li>Bill of Lading/Airway Bill</li>
+                        <li>Certificate of Origin (Form E for China)</li>
+                        <li>Import Declaration Form (IDF)</li>
+                        <li>KEBS Certificate of Conformity</li>
+                        <li>Insurance Certificate</li>
+                        <li>Proforma Invoice</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- DOCUMENT 25 -->
+            <div id="doc-install" class="document-section">
+                <div class="doc-header"><h1>INSTALLATION & COMMISSIONING SCHEDULE</h1><p class="doc-meta">Ref: ALT/BAL/INS/2026/025 | Duration: 14 working days</p></div>
+                <div contenteditable="true">
+                    <h2>Installation Timeline</h2>
+                    <table>
+                        <thead><tr><th>Day</th><th>Activity</th><th>Duration</th><th>Team</th></tr></thead>
+                        <tbody>
+                            <tr><td>1-2</td><td>Unpacking & inspection</td><td>2 days</td><td>All technicians</td></tr>
+                            <tr><td>3-4</td><td>Foundation bolting & leveling</td><td>2 days</td><td>Mechanical team</td></tr>
+                            <tr><td>5-7</td><td>Mechanical assembly</td><td>3 days</td><td>Mechanical team</td></tr>
+                            <tr><td>8-9</td><td>Electrical & pneumatic connections</td><td>2 days</td><td>Electrical team</td></tr>
+                            <tr><td>10</td><td>Utility connections (power, air, water)</td><td>1 day</td><td>All teams</td></tr>
+                            <tr><td>11</td><td>Dry run (no material)</td><td>1 day</td><td>All teams</td></tr>
+                            <tr><td>12-13</td><td>Wet run (with material)</td><td>2 days</td><td>All teams + operators</td></tr>
+                            <tr><td>14</td><td>Performance test & handover</td><td>1 day</td><td>All teams + management</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- DOCUMENT 26 -->
+            <div id="doc-fat-protocol" class="document-section">
+                <div class="doc-header"><h1>FAT (FACTORY ACCEPTANCE) PROTOCOL</h1><p class="doc-meta">Ref: ALT/BAL/FAT/2026/026 | Location: Guangzhou Factory</p></div>
+                <div contenteditable="true">
+                    <h2>Test Parameters</h2>
+                    <table>
+                        <thead><tr><th>Test</th><th>Standard</th><th>Acceptance Criteria</th><th>Result</th><th>Remarks</th></tr></thead>
+                        <tbody>
+                            <tr><td>Speed Test</td><td>Run for 30 minutes</td><td>> 280 pads/minute (SS300)<br>> 120 pads/minute (DT5)</td><td>Pending</td><td></td></tr>
+                            <tr><td>Power Consumption</td><td>Full load operation</td><td>< 50 KVA (SS300)<br>< 20 KVA (DT5)</td><td>Pending</td><td></td></tr>
+                            <tr><td>Noise Level</td><td>At 1m distance</td><td>< 75 dB</td><td>Pending</td><td></td></tr>
+                            <tr><td>Safety Functions</td><td>Emergency stop test</td><td>All functions working</td><td>Pending</td><td></td></tr>
+                            <tr><td>Material Waste</td><td>Run with materials</td><td>< 3%</td><td>Pending</td><td></td></tr>
+                            <tr><td>Pad Quality</td><td>Sample inspection</td><td>Uniform shape, good seal</td><td>Pending</td><td></td></tr>
+                        </tbody>
+                    </table>
+                    <div class="sig-grid">
+                        <div class="sig-container" onclick="triggerUp('fat-supp')">
+                            <div class="sig-placeholder">Supplier Representative</div>
+                            <img id="img-fat-supp"><input type="file" id="fat-supp" hidden onchange="handleUp(this)">
+                        </div>
+                        <div class="sig-container" onclick="triggerUp('fat-buy')">
+                            <div class="sig-placeholder">Buyer Representative</div>
+                            <img id="img-fat-buy"><input type="file" id="fat-buy" hidden onchange="handleUp(this)">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DOCUMENT 27 -->
+            <div id="doc-sat-protocol" class="document-section">
+                <div class="doc-header"><h1>SAT (SITE ACCEPTANCE) PROTOCOL</h1><p class="doc-meta">Ref: ALT/BAL/SAT/2026/027 | Location: Nairobi Factory</p></div>
+                <div contenteditable="true">
+                    <h2>Site Acceptance Tests</h2>
+                    <table>
+                        <thead><tr><th>Test</th><th>Duration</th><th>Acceptance Criteria</th><th>Result</th></tr></thead>
+                        <tbody>
+                            <tr><td>Continuous Run</td><td>8 hours</td><td>> 90% efficiency</td><td>Pending</td></tr>
+                            <tr><td>Changeover Test</td><td>3 changes</td><td>< 20 minutes per change</td><td>Pending</td></tr>
+                            <tr><td>Power Fluctuation</td><td>Simulated</td><td>Safe shutdown & restart</td><td>Pending</td></tr>
+                            <tr><td>Operator Training</td><td>Assessment</td><td>All 6 operators competent</td><td>Pending</td></tr>
+                            <tr><td>Documentation Check</td><td>Complete set</td><td>All manuals, drawings present</td><td>Pending</td></tr>
+                        </tbody>
+                    </table>
+                    <h3>SAT Approval Conditions</h3>
+                    <p>1. All tests passed as per criteria<br>
+                    2. Spare parts inventory verified<br>
+                    3. Training completion certificates issued<br>
+                    4. Final payment authorization</p>
+                </div>
+            </div>
+
+            <!-- DOCUMENT 28 -->
+            <div id="doc-sop-ops" class="document-section">
+                <div class="doc-header"><h1>STANDARD OPERATING PROCEDURES (SOP)</h1><p class="doc-meta">Ref: ALT/BAL/SOP/2026/028 | Department: Production</p></div>
+                <div contenteditable="true">
+                    <h2>SOP-001: Machine Startup Procedure</h2>
+                    <h3>1. Pre-Startup Checks</h3>
+                    <ul>
+                        <li>Check power supply (380V ± 5%)</li>
+                        <li>Verify compressed air pressure (0.7-0.8 MPa)</li>
+                        <li>Inspect machine for foreign objects</li>
+                        <li>Check all safety guards are in place</li>
+                    </ul>
+                    <h3>2. Startup Sequence</h3>
+                    <ol>
+                        <li>Turn main power switch ON</li>
+                        <li>Start air compressor</li>
+                        <li>Power ON control panel</li>
+                        <li>Initialize HMI screen</li>
+                        <li>Perform homing sequence</li>
+                        <li>Start with slow speed (50%)</li>
+                        <li>Gradually increase to operating speed</li>
+                    </ol>
+                    <h3>3. Shutdown Procedure</h3>
+                    <ul>
+                        <li>Stop material feed first</li>
+                        <li>Run machine empty for 2 minutes</li>
+                        <li>Gradually reduce speed to 0</li>
+                        <li>Power OFF control panel</li>
+                        <li>Close main air valve</li>
+                        <li>Turn main power switch OFF</li>
+                        <li>Clean machine and area</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- DOCUMENT 29 -->
+            <div id="doc-qc-manual" class="document-section">
+                <div class="doc-header"><h1>QUALITY CONTROL (KEBS) MANUAL</h1><p class="doc-meta">Ref: ALT/BAL/QC/2026/029 | Standard: KS 06-659</p></div>
+                <div contenteditable="true">
+                    <h3>Standard: KS 06-659 (Sanitary Towels)</h3>
+                    <table>
+                        <thead><tr><th>Parameter</th><th>Requirement</th><th>DreamTec Capability</th><th>Test Method</th></tr></thead>
+                        <tbody contenteditable="true">
+                            <tr><td>Absorbency</td><td>Min 10x Weight</td><td>15x - 20x (SAP Core)</td><td>KS 06-659:2018</td></tr>
+                            <tr><td>pH Value</td><td>6.0 - 8.5</td><td>Neutral (verified materials)</td><td>pH meter test</td></tr>
+                            <tr><td>Leakage</td><td>No leakage at 1.5kPa</td><td>Ultrasonic Side Seals</td><td>Pressure test</td></tr>
+                            <tr><td>Microbiology</td><td>Sterile</td><td>UV Sterilization Unit</td><td>Microbial count</td></tr>
+                            <tr><td>Width Uniformity</td><td>±2mm tolerance</td><td>±1mm (precision cutting)</td><td>Vernier caliper</td></tr>
+                        </tbody>
+                    </table>
+                    <h2>Inspection Frequency</h2>
+                    <table>
+                        <thead><tr><th>Check</th><th>Frequency</th><th>Sample Size</th><th>Responsible</th></tr></thead>
+                        <tbody>
+                            <tr><td>Raw Material QC</td><td>Every batch</td><td>3% of batch</td><td>QC Inspector</td></tr>
+                            <tr><td>In-process QC</td><td>Hourly</td><td>10 pads</td><td>Line Supervisor</td></tr>
+                            <tr><td>Final QC</td><td>Every lot</td><td>0.5% of lot</td><td>QC Manager</td></tr>
+                            <tr><td>Lab Testing</td><td>Weekly</td><td>Statistical sample</td><td>Lab Technician</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- DOCUMENT 30 -->
+            <div id="doc-hse-policy" class="document-section">
+                <div class="doc-header"><h1>HEALTH, SAFETY & ENVIRONMENT (HSE) POLICY</h1><p class="doc-meta">Ref: ALT/BAL/HSE/2026/030</p></div>
+                <div contenteditable="true">
+                    <h2>Safety Procedures</h2>
+                    <table>
+                        <thead><tr><th>Area</th><th>Hazard</th><th>Control Measure</th><th>PPE Required</th></tr></thead>
+                        <tbody>
+                            <tr><td>Production</td><td>Moving parts</td><td>Machine guards, emergency stops</td><td>Safety shoes, gloves</td></tr>
+                            <tr><td>Electrical</td><td>Electric shock</td><td>Lockout-tagout procedure</td><td>Insulated gloves</td></tr>
+                            <tr><td>Chemical</td><td>SAP dust</td><td>Local exhaust ventilation</td><td>Dust mask, goggles</td></tr>
+                            <tr><td>Noise</td><td>Hearing damage</td><td>Machine enclosures</td><td>Ear plugs</td></tr>
+                            <tr><td>Fire</td><td>Flammable materials</td><td>Fire extinguishers, no smoking</td><td>Fire blanket</td></tr>
+                        </tbody>
+                    </table>
+                    <h2>Emergency Procedures</h2>
+                    <ul>
+                        <li><strong>Fire:</strong> Activate alarm, use extinguisher, evacuate</li>
+                        <li><strong>Injury:</strong> First aid, notify supervisor, hospital if needed</li>
+                        <li><strong>Spill:</strong> Contain, absorb, dispose as per procedure</li>
+                        <li><strong>Power Failure:</strong> Secure machines, use emergency lighting</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- DOCUMENT 31 -->
+            <div id="doc-training" class="document-section">
+                <div class="doc-header"><h1>OPERATOR TRAINING SYLLABUS</h1><p class="doc-meta">Ref: ALT/BAL/TRN/2026/031 | Duration: 2 weeks</p></div>
+                <div contenteditable="true">
+                    <h2>Week 1: Theory & Basic Operations</h2>
+                    <table>
+                        <thead><tr><th>Day</th><th>Topics</th><th>Duration</th><th>Trainer</th></tr></thead>
+                        <tbody>
+                            <tr><td>1</td><td>Safety procedures, machine overview</td><td>4 hours</td><td>Supplier Engineer</td></tr>
+                            <tr><td>2</td><td>Control panel operation, HMI navigation</td><td>4 hours</td><td>Supplier Engineer</td></tr>
+                            <tr><td>3</td><td>Material loading & threading</td><td>4 hours</td><td>Supplier Engineer</td></tr>
+                            <tr><td>4</td><td>Startup & shutdown procedures</td><td>4 hours</td><td>Supplier Engineer</td></tr>
+                            <tr><td>5</td><td>Troubleshooting common issues</td><td>4 hours</td><td>Supplier Engineer</td></tr>
+                        </tbody>
+                    </table>
+                    <h2>Week 2: Practical & Certification</h2>
+                    <table>
+                        <thead><tr><th>Day</th><th>Activities</th><th>Assessment</th><th>Certification</th></tr></thead>
+                        <tbody>
+                            <tr><td>6-7</td><td>Supervised operation</td><td>Operator competency</td><td>Practical test</td></tr>
+                            <tr><td>8-9</td><td>Changeover practice</td><td>Speed & accuracy</td><td>Time trial</td></tr>
+                            <tr><td>10</td><td>Final assessment</td><td>Written + practical</td><td>Certificate issued</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- DOCUMENT 32 -->
+            <div id="doc-maintenance" class="document-section">
+                <div class="doc-header"><h1>PREVENTIVE MAINTENANCE SCHEDULE</h1><p class="doc-meta">Ref: ALT/BAL/MNT/2026/032</p></div>
+                <div contenteditable="true">
+                    <h2>Daily Maintenance</h2>
+                    <table>
+                        <thead><tr><th>Task</th><th>Procedure</th><th>Responsible</th></tr></thead>
+                        <tbody>
+                            <tr><td>Cleaning</td><td>Remove dust, clean surfaces</td><td>Operator</td></tr>
+                            <tr><td>Lubrication check</td><td>Check oil levels, grease points</td><td>Operator</td></tr>
+                            <tr><td>Safety check</td><td>Verify emergency stops, guards</td><td>Operator</td></tr>
+                        </tbody>
+                    </table>
+                    <h2>Weekly Maintenance</h2>
+                    <table>
+                        <thead><tr><th>Task</th><th>Procedure</th><th>Responsible</th></tr></thead>
+                        <tbody>
+                            <tr><td>Belt tension check</td><td>Adjust as needed</td><td>Maintenance Technician</td></tr>
+                            <tr><td>Air system check</td><td>Drain moisture, check filters</td><td>Maintenance Technician</td></tr>
+                            <tr><td>Electrical connections</td><td>Tighten terminals</td><td>Electrician</td></tr>
+                        </tbody>
+                    </table>
+                    <h2>Monthly Maintenance</h2>
+                    <table>
+                        <thead><tr><th>Task</th><th>Procedure</th><th>Hours</th></tr></thead>
+                        <tbody>
+                            <tr><td>Bearing inspection</td><td>Check for wear, replace if needed</td><td>4</td></tr>
+                            <tr><td>Ultrasonic horn check</td><td>Clean, check alignment</td><td>2</td></tr>
+                            <tr><td>PLC backup</td><td>Backup program, check batteries</td><td>1</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- DOCUMENT 33 -->
+            <div id="doc-roi-calc" class="document-section">
+                <div class="doc-header"><h1>ROI & CASHFLOW PROJECTION</h1><p class="doc-meta">Ref: ALT/BAL/ROI/2026/033 | Horizon: 5 years</p></div>
+                <div contenteditable="true">
+                    <h2>Financial Projections (Year 1)</h2>
+                    <table>
+                        <thead><tr><th>Parameter</th><th>Month 1-3</th><th>Month 4-6</th><th>Month 7-12</th><th>Year 1 Total</th></tr></thead>
+                        <tbody>
+                            <tr><td>Production (pads)</td><td>600,000</td><td>1,200,000</td><td>2,400,000</td><td>4,200,000</td></tr>
+                            <tr><td>Sales Revenue (KES)</td><td>9,000,000</td><td>18,000,000</td><td>36,000,000</td><td>63,000,000</td></tr>
+                            <tr><td>Raw Material Cost</td><td>3,600,000</td><td>7,200,000</td><td>14,400,000</td><td>25,200,000</td></tr>
+                            <tr><td>Operating Costs</td><td>2,000,000</td><td>3,000,000</td><td>5,000,000</td><td>10,000,000</td></tr>
+                            <tr><td>Gross Profit</td><td>3,400,000</td><td>7,800,000</td><td>16,600,000</td><td>27,800,000</td></tr>
+                            <tr class="total-row"><td>Net Profit</td><td>1,800,000</td><td>5,000,000</td><td>12,000,000</td><td>18,800,000</td></tr>
+                        </tbody>
+                    </table>
+                    <h2>Return Metrics</h2>
+                    <table>
+                        <thead><tr><th>Metric</th><th>Calculation</th><th>Result</th></tr></thead>
+                        <tbody>
+                            <tr><td>Payback Period</td><td>65M ÷ 18.8M</td><td>3.46 years</td></tr>
+                            <tr><td>ROI (Year 1)</td><td>(18.8M ÷ 65M) × 100</td><td>28.9%</td></tr>
+                            <tr><td>Break-even Point</td><td>Based on fixed costs</td><td>Month 8</td></tr>
+                            <tr><td>IRR (5 years)</td><td>Discounted cashflows</td><td>34.2%</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- DOCUMENT 34 -->
+            <div id="doc-budget-track" class="document-section">
+                <div class="doc-header"><h1>BUDGET UTILIZATION TRACKER</h1><p class="doc-meta">Ref: ALT/BAL/BGT/2026/034 | As of: January 2026</p></div>
+                <div contenteditable="true">
+                    <table>
+                        <thead><tr><th>Budget Head</th><th>Allocated (KES)</th><th>Committed (KES)</th><th>Spent (KES)</th><th>Balance (KES)</th><th>% Utilized</th></tr></thead>
+                        <tbody>
+                            <tr><td>Machinery</td><td>40,092,000</td><td>26,526,000</td><td>26,526,000</td><td>13,566,000</td><td>66.2%</td></tr>
+                            <tr><td>Logistics</td><td>9,360,000</td><td>0</td><td>0</td><td>9,360,000</td><td>0%</td></tr>
+                            <tr><td>Infrastructure</td><td>5,550,000</td><td>1,200,000</td><td>850,000</td><td>4,700,000</td><td>15.3%</td></tr>
+                            <tr><td>Raw Materials</td><td>7,200,000</td><td>0</td><td>0</td><td>7,200,000</td><td>0%</td></tr>
+                            <tr><td>QA & Licensing</td><td>1,440,000</td><td>300,000</td><td>150,000</td><td>1,290,000</td><td>10.4%</td></tr>
+                            <tr><td>Contingency</td><td>1,358,000</td><td>0</td><td>0</td><td>1,358,000</td><td>0%</td></tr>
+                            <tr class="total-row"><td><strong>TOTAL</strong></td><td><strong>65,000,000</strong></td><td><strong>28,026,000</strong></td><td><strong>27,526,000</strong></td><td><strong>37,474,000</strong></td><td><strong>42.3%</strong></td></tr>
+                        </tbody>
+                    </table>
+                    <h2>Upcoming Major Payments</h2>
+                    <table>
+                        <thead><tr><th>Payment</th><th>Amount (KES)</th><th>Due Date</th><th>Trigger Event</th></tr></thead>
+                        <tbody>
+                            <tr><td>FAT Payment</td><td>15,915,600</td><td>Mar 10, 2026</td><td>FAT Approval</td></tr>
+                            <tr><td>Shipping Payment</td><td>5,305,200</td><td>Mar 25, 2026</td><td>Bill of Lading</td></tr>
+                            <tr><td>Raw Materials</td><td>3,600,000</td><td>Feb 15, 2026</td><td>Order Placement</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- DOCUMENT 35 -->
+            <div id="doc-handover" class="document-section">
+                <div class="doc-header"><h1>PROJECT HANDOVER CERTIFICATE</h1><p class="doc-meta">Ref: ALT/BAL/HND/2026/035</p></div>
+                <div contenteditable="true">
+                    <h2>Certificate of Completion</h2>
+                    <p>This certifies that the supply, installation, and commissioning of the sanitary pad manufacturing equipment has been successfully completed as per Contract No. ALT/BAL/CON/2026/009.</p>
+                    <h3>Project Details</h3>
+                    <table>
+                        <thead><tr><th>Item</th><th>Details</th></tr></thead>
+                        <tbody>
+                            <tr><td>Project Name</td><td>Balaji Hygiene Manufacturing Facility</td></tr>
+                            <tr><td>Contract Value</td><td>KES 53,052,000 (USD 408,092)</td></tr>
+                            <tr><td>Completion Date</td><td>[To be filled]</td></tr>
+                            <tr><td>Warranty Period</td><td>18 months from commissioning</td></tr>
+                        </tbody>
+                    </table>
+                    <h3>Acceptance Confirmation</h3>
+                    <p>We hereby confirm that:<br>
+                    1. All equipment is installed and commissioned<br>
+                    2. Performance tests have been successfully completed<br>
+                    3. Training of operators has been completed<br>
+                    4. All documentation has been handed over<br>
+                    5. The facility is ready for commercial production</p>
+                    <div class="sig-grid">
+                        <div class="sig-container" onclick="triggerUp('hnd-supp')">
+                            <div class="sig-placeholder">Supplier Representative</div>
+                            <img id="img-hnd-supp"><input type="file" id="hnd-supp" hidden onchange="handleUp(this)">
+                        </div>
+                        <div class="sig-container" onclick="triggerUp('hnd-buy')">
+                            <div class="sig-placeholder">Buyer Representative</div>
+                            <img id="img-hnd-buy"><input type="file" id="hnd-buy" hidden onchange="handleUp(this)">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DOCUMENT 36 -->
+            <div id="doc-warranty" class="document-section">
+                <div class="doc-header"><h1>WARRANTY & SLA AGREEMENT</h1><p class="doc-meta">Ref: ALT/BAL/WAR/2026/036 | Period: 18 months</p></div>
+                <div contenteditable="true">
+                    <h2>Warranty Coverage</h2>
+                    <table>
+                        <thead><tr><th>Component</th><th>Warranty Period</th><th>Response Time</th><th>Exclusions</th></tr></thead>
+                        <tbody>
+                            <tr><td>Mechanical Parts</td><td>18 months</td><td>48 hours (remote)<br>2 weeks (onsite)</td><td>Wear & tear items</td></tr>
+                            <tr><td>Electrical Components</td><td>18 months</td><td>24 hours (remote)</td><td>Power surge damage</td></tr>
+                            <tr><td>Control System (PLC)</td><td>18 months</td><td>24 hours (remote)</td><td>Software modifications</td></tr>
+                            <tr><td>Ultrasonic Generators</td><td>12 months</td><td>1 week (onsite)</td><td>Improper operation</td></tr>
+                        </tbody>
+                    </table>
+                    <h2>Service Level Agreement (SLA)</h2>
+                    <table>
+                        <thead><tr><th>Service</th><th>Response Time</th><th>Resolution Time</th><th>Availability</th></tr></thead>
+                        <tbody>
+                            <tr><td>Technical Support</td><td>4 hours</td><td>24 hours</td><td>24/7 phone/email</td></tr>
+                            <tr><td>Remote Diagnostics</td><td>2 hours</td><td>8 hours</td><td>Business hours</td></tr>
+                            <tr><td>Spare Parts Dispatch</td><td>24 hours</td><td>7-10 days delivery</td><td>Stock availability</td></tr>
+                            <tr><td>Onsite Service</td><td>72 hours notice</td><td>As required</td><td>Subject to travel</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // NAVIGATION
+        function loadDoc(id) {
+            document.querySelectorAll('.document-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            const target = document.getElementById('doc-' + id);
+            if(target) {
+                target.classList.add('active');
+                event.currentTarget.classList.add('active');
+            } else {
+                alert("Document module '" + id + "' is initialized in the system database. (Placeholder for demo)");
+            }
+        }
+
+        // SIGNATURE UPLOAD
+        function triggerUp(id) { document.getElementById(id).click(); }
+        function handleUp(input) {
+            const file = input.files[0];
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = document.getElementById('img-' + input.id);
+                img.src = e.target.result;
+                img.style.display = 'block';
+                input.parentElement.querySelector('.sig-placeholder').style.display = 'none';
+                saveSystem();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // EDIT TOGGLE
+        function toggleEdit() {
+            const v = document.getElementById('master-viewer');
+            const s = v.contentEditable === 'true';
+            v.contentEditable = !s;
+            alert(s ? "Edit Mode OFF" : "Edit Mode ON");
+        }
+
+        // PERSISTENCE
+        function saveSystem() {
+            localStorage.setItem('altovex_supreme_v12', document.getElementById('master-viewer').innerHTML);
+            console.log("System saved to localStorage.");
+        }
+
+        window.onload = function() {
+            const saved = localStorage.getItem('altovex_supreme_v12');
+            if(saved) {
+                document.getElementById('master-viewer').innerHTML = saved;
+                document.querySelectorAll('.sig-container').forEach(c => {
+                    const inp = c.querySelector('input');
+                    if(inp) c.onclick = () => triggerUp(inp.id);
+                });
+            }
+        };
+    </script>
+</body>
+</html>
